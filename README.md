@@ -11,6 +11,8 @@ American options. Each module cites the paper it implements.
 | `decomposition` | European price + early-exercise premium for a given boundary | Kim (1990); Jacka (1991); Carr, Jarrow & Myneni (1992) |
 | `binomial` | American price and exercise boundary on a binomial tree | Cox, Ross & Rubinstein (1979) |
 | `canonical` | AitSahlia–Lai canonical `(rho, s)` parametrisation | AitSahlia & Lai (1999) |
+| `coarse_lsm` | Coarse LSM exercise boundary used in the decomposition formula | AitSahlia, Goswami & Guha (2008) |
+| `papers` | Published benchmark tables, for reproduction and tests | see each module |
 
 ## Install
 
@@ -40,6 +42,31 @@ price = ao.american_price_from_boundary(
 )
 print(price)  # ≈ 4.479
 ```
+
+## Notebooks
+
+Interactive [marimo](https://marimo.io) notebooks reproduce published results:
+
+| Notebook | Reproduces |
+|---|---|
+| `notebooks/aitsahlia_goswami_guha_2008_table1.py` | Table 1 of AitSahlia, Goswami & Guha (2008): coarse LSM boundary + decomposition under constant volatility |
+
+```bash
+uv sync
+uv run marimo edit notebooks/aitsahlia_goswami_guha_2008_table1.py
+```
+
+## References
+
+- AitSahlia, F., Goswami, M. and Guha, S. (2008). American option pricing under stochastic
+  volatility: an efficient numerical approach. *Computational Management Science*.
+  [doi:10.1007/s10287-008-0082-3](https://doi.org/10.1007/s10287-008-0082-3)
+- AitSahlia, F. and Lai, T. L. (1999). A canonical optimal stopping problem for American
+  options and its numerical solution. *Journal of Computational Finance* 3(2), 33–52.
+- Longstaff, F. A. and Schwartz, E. S. (2001). Valuing American options by simulation: a
+  simple least-squares approach. *Review of Financial Studies* 14(1), 113–147.
+- Kim, I. J. (1990). The analytic valuation of American options. *Review of Financial
+  Studies* 3(4), 547–572.
 
 ## Development
 
