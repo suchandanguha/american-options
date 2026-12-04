@@ -235,14 +235,10 @@ def _(deviation_summary, mo, published, reproduced, timings):
     mo.vstack(
         [
             mo.md("## Accuracy against the benchmarks"),
-            mo.hstack(
-                [
-                    mo.vstack([mo.md("**This implementation**"), deviation_summary(reproduced)]),
-                    mo.vstack([mo.md("**Published**"), deviation_summary(published)]),
-                ],
-                justify="start",
-                gap=2,
-            ),
+            mo.md("**This implementation**"),
+            deviation_summary(reproduced),
+            mo.md("**Published**"),
+            deviation_summary(published),
             mo.md("**Seconds to build the boundaries and price all spots, per column**"),
             timings.round(3).to_frame().T,
         ]
