@@ -12,6 +12,9 @@ American options. Each module cites the paper it implements.
 | `binomial` | American price and exercise boundary on a binomial tree | Cox, Ross & Rubinstein (1979) |
 | `canonical` | AitSahlia–Lai canonical `(rho, s)` parametrisation | AitSahlia & Lai (1999) |
 | `coarse_lsm` | Coarse LSM exercise boundary used in the decomposition formula | AitSahlia, Goswami & Guha (2008) |
+| `heston` | Heston model: affine transform, European prices, exceedance probabilities, path simulation | Heston (1993); Albrecher et al. (2007); Glasserman (2004) |
+| `heston_decomposition` | Early-exercise premium for a log-linear exercise surface | Chiarella & Ziogas (2005) |
+| `coarse_lsm_heston` | Coarse LSM exercise surface under Heston, and the simulation benchmark | AitSahlia, Goswami & Guha (2008) |
 | `papers` | Published benchmark tables, for reproduction and tests | see each module |
 
 ## Install
@@ -50,6 +53,7 @@ Interactive [marimo](https://marimo.io) notebooks reproduce published results:
 | Notebook | Reproduces |
 |---|---|
 | `notebooks/aitsahlia_goswami_guha_2008_table1.py` | Table 1 of AitSahlia, Goswami & Guha (2008): coarse LSM boundary + decomposition under constant volatility |
+| `notebooks/aitsahlia_goswami_guha_2008_heston.py` | Tables 2–7 and Figures 1–2 of AitSahlia, Goswami & Guha (2008): American calls under Heston |
 
 ```bash
 uv sync
@@ -61,6 +65,10 @@ uv run marimo edit notebooks/aitsahlia_goswami_guha_2008_table1.py
 - AitSahlia, F., Goswami, M. and Guha, S. (2008). American option pricing under stochastic
   volatility: an efficient numerical approach. *Computational Management Science*.
   [doi:10.1007/s10287-008-0082-3](https://doi.org/10.1007/s10287-008-0082-3)
+- Chiarella, C. and Ziogas, A. (2005). Pricing American options under stochastic
+  volatility. *Computing in Economics and Finance* 2005, 77.
+- Heston, S. L. (1993). A closed-form solution for options with stochastic volatility with
+  applications to bond and currency options. *Review of Financial Studies* 6(2), 327–343.
 - AitSahlia, F. and Lai, T. L. (1999). A canonical optimal stopping problem for American
   options and its numerical solution. *Journal of Computational Finance* 3(2), 33–52.
 - Longstaff, F. A. and Schwartz, E. S. (2001). Valuing American options by simulation: a

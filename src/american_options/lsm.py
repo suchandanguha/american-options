@@ -8,14 +8,15 @@ a simple least-squares approach. *Review of Financial Studies* 14(1), 113–147.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 import numpy as np
 
 from american_options.types import OptionKind, payoff
 
-BasisFunction = Callable[[np.ndarray], np.ndarray]
+BasisFunction = Callable[..., np.ndarray]
+"""Maps ``S / K`` (and any extra state variables) at in-the-money paths to a design matrix."""
 
 
 def laguerre_basis(degree: int = 3) -> BasisFunction:
@@ -37,6 +38,21 @@ def laguerre_basis(degree: int = 3) -> BasisFunction:
             columns.append(weight * l_curr)
             l_prev, l_curr = l_curr, ((2 * n + 1 - x) * l_curr - n * l_prev) / (n + 1)
         return np.column_stack(columns)
+
+    return basis
+
+
+def heston_basis(theta: float) -> BasisFunction:
+    """Basis of AitSahlia, Goswami & Guha (2008, eq. 7) for ``(S/K, V)``:
+    ``1, L0(S/K), L1(S/K), L0(S V / (K theta))`` with weighted Laguerre ``L0``, ``L1``.
+    """
+
+    def basis(x: np.ndarray, v: np.ndarray) -> np.ndarray:
+        x = np.asarray(x, dtype=float)
+        y = x * np.asarray(v, dtype=float) / theta
+        return np.column_stack(
+            [np.ones_like(x), np.exp(-x / 2), np.exp(-x / 2) * (1 - x), np.exp(-y / 2)]
+        )
 
     return basis
 
@@ -80,6 +96,7 @@ def longstaff_schwartz(
     kind: OptionKind = "put",
     basis: BasisFunction | None = None,
     decide_at_start: bool = False,
+    states: Sequence[np.ndarray] = (),
 ) -> LSMResult:
     """Price an American (Bermudan) option on simulated paths by least-squares regression.
 
@@ -101,6 +118,9 @@ def longstaff_schwartz(
         case where every path starts at the same spot (the regression is then degenerate
         and the option value is simply the continuation value). Set true when paths start
         from a spread of prices.
+    states : extra state variables shaped like ``paths`` (e.g. the variance under a
+        stochastic volatility model). Their in-the-money values are passed to ``basis``
+        after ``S / strike``: ``basis(S / K, *states)``.
     """
     paths = np.asarray(paths, dtype=float)
     if paths.ndim != 2 or paths.shape[1] < 2:
@@ -123,7 +143,7 @@ def longstaff_schwartz(
         cash *= discount  # value of future cash flows as of date j
         immediate = payoff(paths[:, j], strike, kind)
         itm = immediate > 0
-        x = basis(paths[itm, j] / strike)
+        x = basis(paths[itm, j] / strike, *(state[itm, j] for state in states))
         if x.shape[0] <= x.shape[1]:
             continue  # too few in-the-money paths to regress; keep continuing
         coef, *_ = np.linalg.lstsq(x, cash[itm], rcond=None)
